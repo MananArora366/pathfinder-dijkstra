@@ -9,6 +9,49 @@ Standard library only — no third-party packages.
 
 ---
 
+## 🧰 Tech stack
+
+| | Role |
+| :--- | :--- |
+| **Python 3** (stdlib only) | The whole thing. No NetworkX — implementing the algorithm is the point. |
+| **`json`** | Graphs are `.jsn` files, so a new graph needs no code change. |
+| **`pathlib`** | Resolves graph files relative to the script, so it runs from any directory. |
+
+Deliberately dependency-free: `pip install` is not required, and the file can be
+read start to finish without knowing a library.
+
+The loader rejects negative weights outright, because Dijkstra does not fail on
+them — it silently returns a wrong answer, which is worse. The complexity
+trade-off in the frontier scan is covered under **How it works** below.
+
+---
+
+## ▶️ Usage
+
+```bash
+python main.py
+```
+
+You are prompted to pick one of the bundled graph files, then a start and end
+vertex. It prints the minimum distance and the reconstructed path.
+
+To add your own, drop a `.jsn` file in this folder. The format is a list of
+`[from, to, weight]` triples:
+
+```json
+[["A", "B", 1],
+ ["A", "C", 4],
+ ["B", "C", 2],
+ ["B", "D", 1],
+ ["B", "Z", 5],
+ ["C", "Z", 1]]
+```
+
+The graph is undirected — each triple is added in both directions when the
+graph is built, so there is no need to write the reverse edge yourself.
+
+---
+
 ## 🌟 What it does
 
 * 🗺️ **Graph model** — `Graph` and `Edge` classes built from JSON triples of the
