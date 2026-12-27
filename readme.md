@@ -33,7 +33,8 @@ python main.py
 ```
 
 You are prompted to pick one of the bundled graph files, then a start and end
-vertex. It prints the minimum distance and the reconstructed path.
+vertex (press Enter for `A` and `Z`). It prints the minimum distance and the
+reconstructed path.
 
 To add your own, drop a `.jsn` file in this folder. The format is a list of
 `[from, to, weight]` triples:
@@ -99,7 +100,7 @@ heap version is the standard implementation and worth knowing.
 ## 📁 Structure
 
 ```text
-PathFinder/
+pathfinder-dijkstra/
 ├── main.py            # CLI entry point
 ├── graph.py           # Graph and Edge classes, dijkstra(), JSON loader
 ├── graph_1.jsn        # Test graph 1
@@ -108,6 +109,7 @@ PathFinder/
 ├── graph_4.jsn
 ├── graph_5.jsn
 ├── my_graph.jsn       # Custom graph
+├── test_graph.py      # Tests
 ├── requirements.txt   # (standard library only)
 └── readme.md
 ```
@@ -126,25 +128,24 @@ directions are added.
 ## 🔧 Setup
 
 ```bash
-cd PathFinder
+git clone https://github.com/MananArora366/pathfinder-dijkstra.git
+cd pathfinder-dijkstra
 python main.py
 ```
 
-Requires **Python 3.8+**. No dependencies to install.
+Requires **Python 3.9+**. No dependencies to install. Run the tests with
+`python -m unittest`.
 
-Pick a graph from the menu; the program prints the shortest path from `A` to `Z`
-and its total distance.
+Pick a graph and two vertices; the program prints the shortest path and its total
+distance. `graph_3` has no `Z` and `graph_5` has no route between them, so
+both show how errors are handled.
 
 ---
 
 ## ⚠️ Known limitations
 
 - **O(V²) rather than O((V+E) log V)** — see the complexity note above.
-- **Source and destination are hardcoded** to `"A"` and `"Z"`. Accepting them as
-  arguments would make the tool general.
 - **Undirected only.** Directed graphs would need the edge list built one way.
-- **No tests.** `dijkstra()` is a pure function over a small input and would be
-  straightforward to test — including the negative-weight rejection path.
 - **No visualisation.** Paths are printed as text.
 
 ---

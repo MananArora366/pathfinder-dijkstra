@@ -6,30 +6,34 @@
 # maintenance remains straightforward.
 # =============================================================
 
-from graph import load_graph_from_json, select_graph_filename
+from graph import load_graph_from_json, prompt_for_vertex, select_graph_filename
 
 
 # TASK 5: RUNNING THE PROGRAM ON JSON GRAPHS
 def main():
     while True:
+        filename = select_graph_filename()
+        if filename is None:
+            print("Goodbye!")
+            break
+
+        # A bad graph file should not end the program, so report it and go on.
         try:
-            filename = select_graph_filename()
-            if filename is None:
-                print("Goodbye!")
-                break
-
             graph = load_graph_from_json(filename)
-            path, distance = graph.dijkstra("A", "Z")
-
+            start = prompt_for_vertex(graph, "Start", "A")
+            end = prompt_for_vertex(graph, "End", "Z")
+            path, distance = graph.dijkstra(start, end)
             print(f"File: {filename}")
             print(f"Shortest path: {' -> '.join(path)}")
             print(f"Total distance: {distance}")
-
-        except Exception as error:
-            print(f"Error while processing the selected graph: {error}")
+        except (ValueError, TypeError, OSError) as error:
+            print(f"Error while processing {filename}: {error}")
 
         print()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print("\nGoodbye!")

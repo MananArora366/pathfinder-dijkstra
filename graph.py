@@ -194,16 +194,16 @@ def select_graph_filename():
     available_graphs = []
 
     for path in graph_dir.glob("*.jsn"):
-        if path.name.startswith("graph_") or path.name == "my_graph.jsn":
-            available_graphs.append(path.name)
+        available_graphs.append(path.name)
 
-    available_graphs = sorted(
-        available_graphs,
-        key=lambda name: (
-            0 if name == "my_graph.jsn" else 1,
-            int(name.replace("graph_", "").replace(".jsn", "")) if name.startswith("graph_") else 999,
-        ),
-    )
+    def sort_key(name):
+        # my_graph first, then graph_1, graph_2 ... graph_10, then any other name.
+        number = name.removeprefix("graph_").removesuffix(".jsn")
+        if name == "my_graph.jsn":
+            return (0, 0, name)
+        return (1, int(number), name) if number.isdecimal() else (2, 0, name)
+
+    available_graphs.sort(key=sort_key)
 
     if not available_graphs:
         raise FileNotFoundError("No graph JSON files were found in the PathFinder folder.")
@@ -235,34 +235,25 @@ def select_graph_filename():
         print(f"Graph file '{filename}' was not found.")
 
 
-def main():
-    """Run a sample shortest-path calculation when executed directly."""
-    if len(sys.argv) > 1:
-        filename = sys.argv[1]
-        graph = load_graph_from_json(filename)
-        path, distance = graph.dijkstra("A", "Z")
-        print(f"File: {filename}")
-        print(f"Shortest path: {' -> '.join(path)}")
-        print(f"Total distance: {distance}")
-        return
-
+def prompt_for_vertex(graph, label, default):
+    """Ask for a vertex. Pressing Enter keeps the default."""
+    vertices = graph.list_vertices()
     while True:
-        filename = select_graph_filename()
-        if filename is None:
-            print("Goodbye!")
-            break
+        choice = input(f"{label} vertex [{default}]: ").strip() or default
+        if choice in vertices:
+            return choice
+        print(f"'{choice}' is not in this graph. Choose from: {', '.join(vertices)}")
+        if default not in vertices:
+            default = vertices[0]
 
-        try:
-            graph = load_graph_from_json(filename)
-            path, distance = graph.dijkstra("A", "Z")
-            print(f"File: {filename}")
-            print(f"Shortest path: {' -> '.join(path)}")
-            print(f"Total distance: {distance}")
-        except Exception as error:
-            print(f"Error while processing {filename}: {error}")
 
-        print()
+def run_file(filename, start="A", end="Z"):
+    """Command-line shortcut: python graph.py graph_4.jsn"""
+    path, distance = load_graph_from_json(filename).dijkstra(start, end)
+    print(f"File: {filename}")
+    print(f"Shortest path: {' -> '.join(path)}")
+    print(f"Total distance: {distance}")
 
 
 if __name__ == "__main__":
-    main()
+    run_file(sys.argv[1] if len(sys.argv) > 1 else "my_graph.jsn")
